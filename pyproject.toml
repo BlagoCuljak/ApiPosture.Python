@@ -35,27 +35,27 @@ classifiers = [
     "Topic :: Software Development :: Quality Assurance",
 ]
 dependencies = [
-    "typer>=0.9.0",
-    "rich>=13.0.0",
-    "pyyaml>=6.0",
+    "typer>=0.29.1",
+    "rich>=15.0.0",
+    "pyyaml>=6.0.4",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=7.0.0",
-    "pytest-cov>=4.0.0",
-    "ruff>=0.1.0",
-    "mypy>=1.0.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+    "mypy>=2.4.1",
 ]
 
 [project.scripts]
 apiposture = "apiposture.cli.app:app"
 
 [project.urls]
-Homepage = "https://github.com/apiposture/apiposture-python"
-Documentation = "https://github.com/apiposture/apiposture-python#readme"
-Repository = "https://github.com/apiposture/apiposture-python"
-Issues = "https://github.com/apiposture/apiposture-python/issues"
+Homepage = "https://github.com/BlagoCuljak/ApiPosture.Python"
+Documentation = "https://github.com/BlagoCuljak/ApiPosture.Python#readme"
+Repository = "https://github.com/BlagoCuljak/ApiPosture.Python"
+Issues = "https://github.com/BlagoCuljak/ApiPosture.Python/issues"
 
 [tool.hatch.version]
 source = "vcs"

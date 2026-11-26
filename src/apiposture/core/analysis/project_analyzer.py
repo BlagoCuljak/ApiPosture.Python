@@ -10,8 +10,10 @@ from apiposture.core.discovery.base import EndpointDiscoverer
 from apiposture.core.discovery.django_drf import DjangoRESTFrameworkDiscoverer
 from apiposture.core.discovery.fastapi import FastAPIEndpointDiscoverer
 from apiposture.core.discovery.flask import FlaskEndpointDiscoverer
+from apiposture.core.models.finding import Finding
 from apiposture.core.models.scan_result import ScanResult
 from apiposture.rules.engine import RuleEngine
+from apiposture.rules.secrets import ap201_hardcoded_secret as ap201
 
 
 class ProjectAnalyzer:
@@ -66,6 +68,10 @@ class ProjectAnalyzer:
         # Run security rules
         findings = self.rule_engine.evaluate_all(result.endpoints)
 
+        # AP201: hardcoded secrets (file-level, not endpoint-level)
+        if self.config.is_rule_enabled(ap201.RULE_ID):
+            findings.extend(self._scan_secrets(path, files))
+
         # Apply suppressions
         for finding in findings:
             is_suppressed, reason = self.config.is_suppressed(
@@ -85,6 +91,13 @@ class ProjectAnalyzer:
         result.end_time = datetime.now()
 
         return result
+
+    def _scan_secrets(self, path: Path, files: list[Path]) -> list[Finding]:
+        """Run AP201 over scanned .py files plus .env / settings files."""
+        if path.is_file():
+            return ap201.scan_file(path, path.parent)
+        candidates = dict.fromkeys([*files, *ap201.find_extra_files(path)])
+        return ap201.scan_paths(sorted(candidates), path)
 
     def _get_files(self, path: Path) -> list[Path]:
         """Get list of Python files to scan."""

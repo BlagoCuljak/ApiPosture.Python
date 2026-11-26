@@ -4,7 +4,6 @@ import typer
 from rich.console import Console
 
 from apiposture import __version__
-from apiposture.cli.license import license_app
 from apiposture.cli.scan import scan
 
 console = Console()
@@ -18,7 +17,6 @@ app = typer.Typer(
 
 # Register subcommands
 app.command()(scan)
-app.add_typer(license_app, name="license", help="License management commands")
 
 
 @app.callback(invoke_without_command=True)

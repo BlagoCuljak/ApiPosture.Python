@@ -20,7 +20,7 @@ A CLI security inspection tool for Python API frameworks. Performs static source
 ## Features
 
 - **Multi-Framework Support**: FastAPI, Flask, Django REST Framework
-- **8 Security Rules**: Comprehensive detection of common authorization issues
+- **9 Security Rules**: Authorization issues (AP001-AP008) plus high-precision hardcoded secret detection (AP201)
 - **Multiple Output Formats**: Terminal (Rich), JSON, Markdown
 - **Configurable**: YAML-based configuration with suppressions
 - **CI/CD Ready**: Exit codes based on severity for pipeline integration
@@ -56,6 +56,20 @@ apiposture scan . --fail-on high
 | AP006 | Weak role naming | Low | Generic names like "user", "admin" |
 | AP007 | Sensitive keywords | Medium | admin/debug/export in public routes |
 | AP008 | Endpoint without auth | High | No auth configuration at all |
+| AP201 | Hardcoded secret | High | Vendor-specific credential literal in source, `.env` or settings files |
+
+### AP201: Hardcoded secret
+
+Detects only high-confidence, vendor-specific credential formats: AWS access key IDs, GCP API keys,
+GitHub and GitLab tokens, Stripe live secret/restricted keys, Slack tokens and webhooks, SendGrid,
+npm and DigitalOcean tokens, and PEM private key headers. Generic heuristics (`password=`, JWTs,
+connection strings) are deliberately not flagged.
+
+Scans `.py`, `.env*` and `settings*.yaml|yml|json` files. Skips test/sample/docs/build directories
+(`tests`, `fixtures`, `samples`, `examples`, `docs`, `venv`, `node_modules`, `build`, `dist`, ...),
+`test_*.py`, `*_test.py`, `conftest.py`, and placeholder values (`EXAMPLE`, `XXXX`, `your_`, `dummy`,
+`changeme`, ...). Findings are never printed in full (first 4 characters only). Disable with
+`rules.disabled: [AP201]`; suppress with a `route` regex matching the file path.
 
 ## Supported Frameworks
 
@@ -135,8 +149,8 @@ Options:
 
 ```bash
 # Clone the repository
-git clone https://github.com/apiposture/apiposture-python
-cd apiposture-python
+git clone https://github.com/BlagoCuljak/ApiPosture.Python
+cd ApiPosture.Python
 
 # Install with dev dependencies
 pip install -e ".[dev]"
